@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XENT · 자료수집 액션화면 모션 갤러리</title>
+<style>
+  *{margin:0;box-sizing:border-box;font-family:Paperlogy,-apple-system,system-ui,sans-serif;}
+  body{min-height:100vh;background:#070B18;color:#EEF2FB;padding:48px 32px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;}
+  .sub{color:#9BA6C2;font-size:14px;margin-top:8px;margin-bottom:34px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;max-width:1100px;}
+  a.card{display:block;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    padding:22px;background:rgba(255,255,255,.03);transition:.18s;}
+  a.card:hover{border-color:#2B59FF;background:rgba(43,89,255,.08);transform:translateY(-2px);}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.12em;color:#E3C285;text-transform:uppercase;}
+  .nm{font-size:19px;font-weight:800;margin-top:10px;}
+  .ds{font-size:13px;color:#9BA6C2;margin-top:8px;line-height:1.55;}
+  .badge{display:inline-block;margin-top:14px;font-size:11.5px;font-weight:700;color:#9db4ff;
+    background:rgba(43,89,255,.14);border:1px solid rgba(43,89,255,.4);padding:5px 11px;border-radius:99px;}
+  .note{margin-top:36px;color:#6b7591;font-size:12.5px;max-width:760px;line-height:1.7;}
+</style></head><body>
+<h1>자료수집 액션화면 · 모션 갤러리</h1>
+<div class="sub">콘셉트별로 모션이 다릅니다. 마우스를 움직여 반응을 확인하세요. (앱 본편은 옵시디언 그래프 v3)</div>
+<div class="grid">
+  <a class="card" href="../Xentrix%20Property%20Intelligence.html">
+    <div class="tag">앱 본편 · v3</div><div class="nm">옵시디언 그래프</div>
+    <div class="ds">수백 노드 별자리 → 허브 흡수. 라이트/다크 토글, 손(마우스) 모션, 음성 호출, 터미널 로그. 감정평가·보고서 진입 게이트.</div>
+    <span class="badge">대시보드에서 ‘감정평가’ 클릭</span></a>
+  <a class="card" href="./video.html" style="border-color:#E3C285;">
+    <div class="tag">퀄 A · 영상배경</div><div class="nm">영상배경 + 실데이터 HUD</div>
+    <div class="ds">인스타 제작자 방식. 예쁜 .mp4를 끌어다 놓으면 배경, 그 위 글래스 HUD(트랙·토큰·로그·진행률)에 진짜 데이터. 가장 빠른 ‘와우’.</div>
+    <span class="badge">영상 드래그&드롭</span></a>
+  <a class="card" href="./webgl.html" style="border-color:#7fb0ff;">
+    <div class="tag">퀄 B · WebGL</div><div class="nm">Three.js + 블룸</div>
+    <div class="ds">3D 파티클 별자리 + UnrealBloom 후처리(진짜 발광). 마우스로 카메라 패럴럭스, 클러스터가 허브로 흡수. 실시간 인터랙티브로 영상급 광택 근접.</div>
+    <span class="badge">실시간 3D 발광</span></a>
+  <a class="card" href="./hand.html">
+    <div class="tag">제스처 · 웹캠</div><div class="nm">손 모션 (실제 인식)</div>
+    <div class="ds">MediaPipe 핸드트래킹. 검지로 별자리를 흩고, 엄지+검지로 ‘집으면’ 노드가 빨려듭니다. 진짜 손으로 제어.</div>
+    <span class="badge">크롬 + 카메라 허용 필요</span></a>
+  <a class="card" href="./radar.html">
+    <div class="tag">택티컬 HUD</div><div class="nm">자비스 레이더</div>
+    <div class="ds">동심원 레이더 + 회전 스윕. 중앙 파티클 구체가 소용돌이치고, 스윕이 지날 때 노드가 점등. 마우스로 기울임.</div>
+    <span class="badge">lukebuildsai 레퍼런스</span></a>
+  <a class="card" href="./vortex.html">
+    <div class="tag">데이터 인제스트</div><div class="nm">데이터 보텍스</div>
+    <div class="ds">7개 출처에서 파티클이 나선형으로 빨려듭니다. 마우스로 흐름을 휘젓기. 라이트/다크 토글 내장.</div>
+    <span class="badge">흡입형 모션</span></a>
+</div>
+<div class="note">※ 음성/카메라는 크롬에서 localhost(보안 컨텍스트)로 열 때만 동작합니다. 마음에 드는 모션을 고르면 그 방식으로 앱 본편(sec_fetch)에 라이트/다크 두 버전으로 포팅하겠습니다.</div>
+</body></html>

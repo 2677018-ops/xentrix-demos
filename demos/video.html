@@ -1,0 +1,187 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XENT · 영상배경 HUD 데모</title>
+<style>
+  :root{--cobalt:#2B59FF;--gold:#E3C285;}
+  *{margin:0;box-sizing:border-box;font-family:Paperlogy,-apple-system,system-ui,sans-serif;}
+  html,body{height:100%;overflow:hidden;background:#05070f;color:#EEF2FB;}
+  .stage{position:fixed;inset:0;overflow:hidden;}
+  #bg,#fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  #bg{display:none;}
+  .scrim{position:absolute;inset:0;background:
+     radial-gradient(ellipse 80% 70% at 50% 45%,transparent 30%,rgba(5,7,15,.72) 100%),
+     linear-gradient(180deg,rgba(5,7,15,.55),rgba(5,7,15,.15) 30%,rgba(5,7,15,.6));}
+  .hud{position:absolute;}
+  /* center reticle */
+  .ret{top:50%;left:50%;width:300px;height:300px;transform:translate(-50%,-50%);pointer-events:none;}
+  .ret div{position:absolute;inset:0;border-radius:50%;}
+  .r1{border:1px solid rgba(120,170,255,.28);animation:spin 14s linear infinite;}
+  .r2{inset:34px;border:1px dashed rgba(120,170,255,.22);animation:spin 22s linear infinite reverse;}
+  .r3{inset:78px;border:1.5px solid rgba(227,194,133,.35);clip-path:polygon(0 0,55% 0,55% 8%,0 8%);animation:spin 6s linear infinite;}
+  .core{top:50%;left:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;
+    background:rgba(8,14,30,.6);border:1.5px solid var(--cobalt);box-shadow:0 0 40px rgba(43,89,255,.6),inset 0 0 18px rgba(43,89,255,.4);
+    display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.04em;backdrop-filter:blur(4px);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  /* top */
+  .top{top:26px;left:30px;}
+  .kick{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#9fb0d8;text-transform:uppercase;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
+  .ttl{font-size:23px;font-weight:800;margin-top:9px;letter-spacing:-.02em;}
+  .sub{font-size:13px;color:#9fb0d8;margin-top:4px;}
+  /* tracks (glass) */
+  .tracks{top:50%;right:28px;transform:translateY(-50%);width:288px;display:flex;flex-direction:column;gap:6px;}
+  .tlab{font-size:11px;font-weight:700;letter-spacing:.12em;color:#7d8bb0;text-transform:uppercase;margin-bottom:4px;padding-left:2px;}
+  .row{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);transition:.3s;opacity:.5;}
+  .row.live{background:rgba(43,89,255,.18);border-color:rgba(43,89,255,.5);opacity:1;}
+  .row.done{background:rgba(227,194,133,.12);border-color:rgba(227,194,133,.32);opacity:1;}
+  .ic{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:11px;}
+  .row.done .ic{background:var(--gold);color:#0B1020;font-weight:800;}
+  .row.live .ic{background:rgba(43,89,255,.3);}
+  .spin{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite;}
+  .rk{flex:1;min-width:0;}
+  .rk b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rk span{font-size:10px;color:#7d8bb0;}
+  .rt{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0;}
+  .row.done .rt{color:var(--gold);} .row.live .rt{color:#9db4ff;} .row .rt{color:#5f6a87;}
+  /* log */
+  .log{left:30px;top:50%;transform:translateY(-50%);width:268px;padding:14px 15px;border-radius:13px;
+    background:rgba(8,12,26,.45);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);}
+  .log .tlab{margin-bottom:9px;}
+  .log .lines{display:flex;flex-direction:column;gap:5px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.35;}
+  .log .lines div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0d8;}
+  .log .lines div.ok{color:var(--gold);}
+  /* bottom */
+  .bot{bottom:30px;left:30px;right:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;}
+  .tlbl{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;}
+  .tnum{font-size:52px;font-weight:800;line-height:1;margin-top:7px;font-variant-numeric:tabular-nums;}
+  .dp{font-size:12px;color:#9fb0d8;margin-top:6px;}
+  .prog{flex:1;max-width:460px;margin-bottom:6px;}
+  .prow{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+  .prow .n{font-size:13px;color:#cbd6f5;font-weight:500;} .prow .p{font-size:15px;font-weight:800;color:#9db4ff;font-variant-numeric:tabular-nums;}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:var(--cobalt);box-shadow:0 0 12px rgba(43,89,255,.7);transition:width .25s;}
+  .cta{display:none;align-items:center;gap:9px;height:52px;padding:0 28px;border-radius:13px;background:var(--cobalt);color:#fff;
+    font-size:16px;font-weight:700;border:0;cursor:pointer;box-shadow:0 0 30px rgba(43,89,255,.6);}
+  /* controls */
+  .ctrl{top:26px;right:28px;display:flex;gap:8px;}
+  .btn{height:36px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    color:#cbd6f5;font-size:12.5px;font-weight:600;cursor:pointer;}
+  a.back{display:inline-flex;align-items:center;height:36px;color:#9fb0d8;font-size:13px;text-decoration:none;padding:0 6px;}
+  .drop{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:99px;
+    background:rgba(43,89,255,.14);border:1px dashed rgba(120,170,255,.5);color:#9db4ff;font-size:13px;font-weight:600;pointer-events:none;}
+  .stage.dragover .drop{background:rgba(43,89,255,.3);}
+</style></head><body>
+<div class="stage" id="stage">
+  <canvas id="fallback"></canvas>
+  <video id="bg" loop muted playsinline></video>
+  <div class="scrim"></div>
+
+  <div class="hud ret"><div class="r1"></div><div class="r2"></div><div class="r3"></div></div>
+  <div class="hud core">XP</div>
+
+  <div class="hud top">
+    <div class="kick"><span class="dot"></span> XENT · DOSSIER ASSEMBLY</div>
+    <div class="ttl">감정평가 자료 수집</div>
+    <div class="sub">서면 센트럴타워 · 부산광역시 부산진구 부전동 503-15</div>
+  </div>
+
+  <div class="hud ctrl">
+    <a class="back" href="./index.html">← 갤러리</a>
+    <button class="btn" id="pick">배경 영상 지정</button>
+  </div>
+
+  <div class="hud log"><div class="tlab">FETCH LOG</div><div class="lines" id="lines"></div></div>
+
+  <div class="hud tracks"><div class="tlab">수집 트랙 · 7</div><div id="rows"></div></div>
+
+  <div class="hud bot">
+    <div>
+      <div class="tlbl">◆ 확보 토큰</div>
+      <div class="tnum" id="tok">0</div>
+      <div class="dp">데이터 포인트 <b id="dp">0</b> 수집</div>
+    </div>
+    <div class="prog">
+      <div class="prow"><span class="n" id="narr">수집 준비</span><span class="p" id="pct">0%</span></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <button class="cta" id="cta">분석 시작 →</button>
+    </div>
+  </div>
+
+  <div class="drop" id="drop">영상(.mp4)을 끌어다 놓으면 배경이 됩니다</div>
+  <input type="file" id="file" accept="video/*" style="display:none">
+</div>
+<script>
+const SRC=[
+ {k:'토지대장',g:'정부24',t:180},{k:'건축물대장',g:'세움터',t:210},{k:'토지이용계획',g:'토지이음',t:160},
+ {k:'인근 실거래',g:'국토부 RTMS',t:240},{k:'개별공시지가',g:'공시가격알리미',t:150},
+ {k:'등기·권리관계',g:'인터넷등기소',t:170},{k:'인근 호재·인허가',g:'세움터·고시',t:130}];
+const INTRO=900,STEP=1100,DUR=900,DONET=INTRO+(SRC.length-1)*STEP+DUR;
+// build rows
+const rowsEl=document.getElementById('rows');const rowEls=SRC.map((s,i)=>{
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<span class="ic"></span><div class="rk"><b>${s.k}</b><span>${s.g}</span></div><span class="rt">—</span>`;
+  rowsEl.appendChild(d);return d;});
+const linesEl=document.getElementById('lines');let logArr=['▸ PNU 2623010100105030015 확인','▸ 부전동 503-15 좌표 매핑'];
+const seen=new Set();
+function st(i,t){const s0=INTRO+i*STEP;return t<s0?'idle':t<s0+DUR?'live':'done';}
+let tokF=0,dpF=0,t0=performance.now(),ended=false;
+function loop(now){
+  const t=now-t0;
+  let tok=0,dp=0;
+  SRC.forEach((s,i)=>{const ss=st(i,t),r=rowEls[i];
+    r.className='row'+(ss!=='idle'?' '+ss:'');
+    const ic=r.querySelector('.ic'),rt=r.querySelector('.rt');
+    if(ss==='done'){ic.textContent='✓';tok+=s.t;rt.textContent='+'+s.t;}
+    else if(ss==='live'){ic.innerHTML='<span class="spin"></span>';tok+=s.t*Math.min(1,(t-(INTRO+i*STEP))/DUR);rt.textContent='+'+s.t;dp+=Math.floor(40*Math.min(1,(t-(INTRO+i*STEP))/DUR));}
+    else{ic.textContent='';rt.textContent='—';}
+    if(ss==='done')dp+=40;
+    if(ss==='live'&&!seen.has('L'+i)){seen.add('L'+i);logArr.push(`▸ ${s.g} 연계 · ${s.k} 요청`);}
+    if(ss==='done'&&!seen.has('D'+i)){seen.add('D'+i);logArr.push(`  ✓ ${s.k} 수신 (+${s.t} tok)`);}
+  });
+  tokF+=(tok-tokF)*0.18;dpF+=(dp-dpF)*0.18;
+  document.getElementById('tok').textContent=Math.round(tokF).toLocaleString();
+  document.getElementById('dp').textContent=Math.round(dpF).toLocaleString();
+  const prog=Math.min(100,Math.round(t/DONET*100));
+  document.getElementById('pct').textContent=prog+'%';
+  document.getElementById('barfill').style.width=prog+'%';
+  const live=SRC.findIndex((s,i)=>st(i,t)==='live');
+  document.getElementById('narr').textContent= t>=DONET?'수집 완료 · 분석 대기': t<INTRO?'공부(公簿) 노드 탐색 중': live>=0?`${SRC[live].k} 수집 중 · ${SRC[live].g}`:'정합성 검증 중';
+  // log render (last 9)
+  const last=logArr.slice(-9);
+  linesEl.innerHTML=last.map((l,i)=>`<div class="${l.startsWith('  ✓')?'ok':''}" style="opacity:${(0.4+0.6*(i+1)/last.length).toFixed(2)}">${l}</div>`).join('');
+  if(t>=DONET&&!ended){ended=true;document.querySelector('.prow').style.display='none';document.querySelector('.bar').style.display='none';document.getElementById('cta').style.display='inline-flex';}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.getElementById('cta').onclick=()=>{document.getElementById('cta').textContent='분석 시작 ✓';};
+
+// fallback particle bg (dark) when no video
+const fc=document.getElementById('fallback'),fx=fc.getContext('2d');
+let FW,FH;function fsz(){FW=fc.width=innerWidth;FH=fc.height=innerHeight;}
+fsz();addEventListener('resize',fsz);
+let parts=[];for(let i=0;i<90;i++)parts.push({x:Math.random(),y:Math.random(),z:Math.random()*0.8+0.2,s:Math.random()*0.0004+0.0001});
+let videoOn=false;
+function fbg(){
+  if(!videoOn){
+    fx.fillStyle='#05070f';fx.fillRect(0,0,FW,FH);
+    const g=fx.createRadialGradient(FW/2,FH*0.42,0,FW/2,FH*0.42,Math.max(FW,FH)*0.6);
+    g.addColorStop(0,'rgba(20,34,80,.5)');g.addColorStop(1,'rgba(5,7,15,0)');fx.fillStyle=g;fx.fillRect(0,0,FW,FH);
+    for(const p of parts){p.y-=p.s;if(p.y<0)p.y=1;const x=p.x*FW,y=p.y*FH;
+      fx.fillStyle=`rgba(${p.z<0.5?'120,150,255':'227,194,133'},${p.z*0.5})`;
+      fx.beginPath();fx.arc(x,y,p.z*1.8,0,7);fx.fill();}
+  }
+  requestAnimationFrame(fbg);
+}
+requestAnimationFrame(fbg);
+
+// video pick / drop
+const stage=document.getElementById('stage'),bg=document.getElementById('bg'),file=document.getElementById('file');
+function setVid(f){const url=URL.createObjectURL(f);bg.src=url;bg.style.display='block';videoOn=true;fc.style.display='none';
+  document.getElementById('drop').style.display='none';bg.play().catch(()=>{});}
+document.getElementById('pick').onclick=()=>file.click();
+file.onchange=e=>{if(e.target.files[0])setVid(e.target.files[0]);};
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('dragover');});
+stage.addEventListener('dragleave',()=>stage.classList.remove('dragover'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('dragover');if(e.dataTransfer.files[0])setVid(e.dataTransfer.files[0]);});
+</script></body></html>

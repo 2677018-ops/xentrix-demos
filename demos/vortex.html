@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XENT · 데이터 보텍스 데모</title>
+<style>
+  *{margin:0;box-sizing:border-box;font-family:Paperlogy,-apple-system,system-ui,sans-serif;}
+  html,body{height:100%;overflow:hidden;background:#070B18;color:#EEF2FB;}
+  canvas{position:fixed;inset:0;width:100%;height:100%;}
+  .hud{position:fixed;pointer-events:none;}
+  .top{top:24px;left:28px;}
+  .kick{font-size:11px;font-weight:700;letter-spacing:.16em;color:#9BA6C2;text-transform:uppercase;}
+  .ttl{font-size:22px;font-weight:800;margin-top:8px;}
+  .sub{font-size:13px;color:#9BA6C2;margin-top:4px;}
+  .tok{bottom:30px;left:28px;}
+  .tlbl{font-size:11px;font-weight:700;letter-spacing:.1em;color:#E3C285;text-transform:uppercase;}
+  .tnum{font-size:50px;font-weight:800;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;}
+  a.back{position:fixed;top:30px;right:28px;color:#9BA6C2;font-size:13px;text-decoration:none;pointer-events:auto;}
+  .lt{position:fixed;top:24px;right:90px;pointer-events:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    color:#cbd3e8;height:34px;padding:0 14px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer;}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud top"><div class="kick">XENT · DATA INGEST</div><div class="ttl">데이터 보텍스 흡입</div>
+  <div class="sub">7개 출처에서 데이터가 빨려들어옵니다 · 마우스로 흐름을 휘젓기</div></div>
+<div class="hud tok"><div class="tlbl">흡입 데이터</div><div class="tnum" id="tok">0</div></div>
+<button class="lt" id="lt">라이트</button>
+<a class="back" href="./index.html">← 갤러리</a>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,dpr=Math.min(devicePixelRatio||1,2);
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+size();addEventListener('resize',size);
+const m={x:0,y:0,on:false};
+addEventListener('mousemove',e=>{m.x=e.clientX;m.y=e.clientY;m.on=true;});
+addEventListener('mouseleave',()=>m.on=false);
+let dark=true;document.getElementById('lt').onclick=function(){dark=!dark;this.textContent=dark?'라이트':'다크';
+  document.body.style.background=dark?'#070B18':'#F5F1E8';document.body.style.color=dark?'#EEF2FB':'#1d1d1f';};
+const SRC=['토지대장','건축물대장','토지이용','실거래','공시지가','등기','호재'];
+let P=[];
+function spawn(){
+  const s=(Math.random()*7)|0, a=-Math.PI/2+s/7*Math.PI*2+ (Math.random()-.5)*0.3;
+  const r=Math.min(W,H)*0.55;
+  P.push({x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,vx:0,vy:0,sz:1+Math.random()*2.6,
+    g:Math.random()<.3,life:1,jx:0,jy:0});
+}
+let tok=0,tokF=0;
+function frame(t){
+  const cx=W/2,cy=H/2;
+  ctx.fillStyle=dark?'rgba(7,11,24,0.26)':'rgba(245,241,232,0.30)';ctx.fillRect(0,0,W,H);
+  // source nodes
+  const R=Math.min(W,H)*0.5;
+  for(let s=0;s<7;s++){const a=-Math.PI/2+s/7*Math.PI*2,x=cx+Math.cos(a)*R*0.9,y=cy+Math.sin(a)*R*0.9;
+    ctx.fillStyle=dark?'#39456a':'#cdc4b1';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();
+    ctx.fillStyle=dark?'#7c89b0':'#9a917c';ctx.font='600 11px Paperlogy';ctx.textAlign='center';
+    ctx.fillText(SRC[s],x,y-12);}
+  for(let i=0;i<6;i++)spawn();
+  for(const p of P){
+    if(p.life<=0)continue;
+    let dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy)||1;
+    // spiral: pull in + tangential swirl
+    p.vx+=dx/d*0.35 - dy/d*0.55;
+    p.vy+=dy/d*0.35 + dx/d*0.55;
+    if(m.on){const mx=p.x-m.x,my=p.y-m.y,d2=mx*mx+my*my;if(d2<16000&&d2>1){const md=Math.sqrt(d2),f=(1-md/126)*9;p.jx+=mx/md*f;p.jy+=my/md*f;}}
+    p.jx*=0.9;p.jy*=0.9;p.vx*=0.92;p.vy*=0.92;p.x+=p.vx+p.jx;p.y+=p.vy+p.jy;
+    if(d<22){p.life=0;tok+=p.g?3:1;continue;}
+    const cc=p.g?'#E3C285':(dark?'#8fa4dc':'#2B59FF');
+    ctx.shadowBlur=dark?7:2;ctx.shadowColor=p.g?'rgba(184,137,59,.7)':'rgba(43,89,255,.6)';
+    ctx.fillStyle=cc;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  P=P.filter(p=>p.life>0);if(P.length>900)P=P.slice(-900);
+  // hub
+  const hp=1+0.13*Math.sin(t/240);
+  ctx.shadowBlur=dark?38:14;ctx.shadowColor='rgba(43,89,255,.85)';ctx.fillStyle=dark?'#0B1020':'#fff';
+  ctx.beginPath();ctx.arc(cx,cy,24*hp,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.lineWidth=2;ctx.strokeStyle='#2B59FF';ctx.beginPath();ctx.arc(cx,cy,24*hp,0,7);ctx.stroke();
+  ctx.strokeStyle='#B8893B';ctx.lineWidth=2.2;const aa=t/500;ctx.beginPath();ctx.arc(cx,cy,33,aa,aa+1.1);ctx.stroke();
+  ctx.fillStyle=dark?'#EEF2FB':'#0B1020';ctx.font='700 13px Paperlogy';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('XP',cx,cy);
+  tokF+=(tok-tokF)*0.15;document.getElementById('tok').textContent=Math.round(tokF).toLocaleString();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

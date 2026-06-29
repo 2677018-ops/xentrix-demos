@@ -1,0 +1,175 @@
+/* ============================================================
+   Xentrix Property Intelligence — design tokens & base styles
+   ============================================================ */
+
+@font-face {
+  font-family: "Paperlogy";
+  src: url("../assets/fonts/korean.ttf") format("truetype");
+  font-weight: 300;
+  font-display: swap;
+}
+
+:root {
+  /* ink / surfaces */
+  --ink:        #0B1020;
+  --ink-2:      #121A2E;
+  --ink-3:      #1C273F;
+  --paper:      #FFFFFF;
+  --surface:    #F4F6FB;
+  --surface-2:  #EDF0F7;
+  --surface-3:  #E3E8F2;
+  --line:       #E1E6F0;
+  --line-2:     #D2D9E8;
+
+  /* text */
+  --text:       #10162A;
+  --text-2:     #515A72;
+  --text-3:     #8A93A8;
+  --on-ink:     #EEF2FB;
+  --on-ink-2:   #9BA6C2;
+
+  /* brand */
+  --cobalt:     #2B59FF;
+  --cobalt-600: #1E45E0;
+  --cobalt-50:  #ECF0FF;
+  --cobalt-100: #DCE4FF;
+  --gold:       #B8893B;   /* valuation accent, used sparingly */
+  --gold-soft:  #F4ECDC;
+  --gold-ink:   #7A5A22;
+
+  /* signal */
+  --pos:        #10885A;
+  --pos-soft:   #E2F3EB;
+  --neg:        #D23B43;
+  --neg-soft:   #FBE9E9;
+  --warn:       #C9821C;
+  --warn-soft:  #FBF0DD;
+
+  /* radii / shadow */
+  --r-sm: 7px;
+  --r:    11px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --sh-1: 0 1px 2px rgba(16,22,42,.06), 0 1px 1px rgba(16,22,42,.04);
+  --sh-2: 0 4px 14px rgba(16,22,42,.07), 0 1px 3px rgba(16,22,42,.05);
+  --sh-3: 0 18px 48px rgba(16,22,42,.16), 0 4px 12px rgba(16,22,42,.08);
+
+  --maxw: 1280px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.01em;
+}
+
+#root { min-height: 100vh; }
+
+/* numbers */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.display { font-family: "Paperlogy", "Pretendard Variable", sans-serif; font-weight: 300; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+::selection { background: var(--cobalt-100); }
+
+/* scrollbar */
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb { background: #C7D0E0; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #AAB6CE; background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   Shared atoms
+   ============================================================ */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.badge--ink   { background: var(--ink); color: var(--on-ink); }
+.badge--cobalt{ background: var(--cobalt-50); color: var(--cobalt-600); }
+.badge--gold  { background: var(--gold-soft); color: var(--gold-ink); }
+.badge--line  { background: var(--paper); color: var(--text-2); border: 1px solid var(--line-2); }
+.badge--pos   { background: var(--pos-soft); color: var(--pos); }
+.badge--warn  { background: var(--warn-soft); color: var(--warn); }
+
+.kbd {
+  font-size: 11px; font-weight: 600;
+  padding: 2px 6px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--line-2);
+  color: var(--text-2);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background .15s, color .15s, border-color .15s, transform .06s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--cobalt); color: #fff; }
+.btn--primary:hover { background: var(--cobalt-600); }
+.btn--ink { background: var(--ink); color: var(--on-ink); }
+.btn--ink:hover { background: var(--ink-3); }
+.btn--ghost { background: var(--paper); color: var(--text); border: 1px solid var(--line-2); }
+.btn--ghost:hover { background: var(--surface); border-color: #BFC9DC; }
+.btn--soft { background: var(--cobalt-50); color: var(--cobalt-600); }
+.btn--soft:hover { background: var(--cobalt-100); }
+.btn--sm { height: 32px; padding: 0 11px; font-size: 13px; border-radius: 8px; }
+.btn--lg { height: 52px; padding: 0 24px; font-size: 16px; border-radius: 12px; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+
+.divider { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+/* spin */
+@keyframes xspin { to { transform: rotate(360deg); } }
+.xspin { animation: xspin .8s linear infinite; }
+
+/* fade-in — opacity stays 1 throughout so content is NEVER hidden even if the
+   animation timeline is frozen (some embed/preview contexts freeze CSS anims at t=0).
+   Only a small translate animates in. */
+@keyframes xfade { from { transform: translateY(7px); } to { transform: none; } }
+.xfade { animation: xfade .5s cubic-bezier(.2,.7,.3,1); }
+@media (prefers-reduced-motion: reduce) { .xfade { animation: none; } }
